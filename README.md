@@ -6,6 +6,13 @@ position**: where it stands, how far along it is, and the journey it took to
 get there. Other people can follow a task and watch its status change over
 time, from first idea to done.
 
+## Why it was built
+
+Most task apps are private checklists. TaskWave asks a different question:
+what if doing the work was visible? Posting a task in public creates gentle
+accountability — followers see the journey, and the journey itself becomes
+the record of the work.
+
 ## What it does
 
 - **Post a task** — title, description, category, due date, and a starting
@@ -17,18 +24,32 @@ time, from first idea to done.
   the task's timeline.
 - **Journey timeline** — expand any task to see its full history, update by
   update, with timestamps.
+- **Task detail view** — open any task for the full picture: description,
+  progress, the whole journey, and its comments, with follow/unfollow in
+  one place.
+- **Comments** — comment on any task to ask a question or cheer the author
+  on; comments are saved with the task.
 - **Follow a task** — follow the journeys you care about, see follower counts,
   and filter the feed to just the tasks you follow.
 - **Status board** — a live count of tasks in each status; click a status to
   filter the feed to it.
-- **Search & views** — search tasks by title, description, or author; switch
-  between All Tasks, Following, and My Tasks.
+- **Search, sort & views** — search tasks by title, description, or author;
+  sort by newest, oldest, most followed, or due soonest; filter by
+  category; switch between All Tasks, Following, and My Tasks.
 - **Your identity** — pick a display name; it appears on everything you post.
 - **Persistence** — everything is stored in the browser with localStorage.
-  No account, no server, no build step.
+  No account, no server, no build step. Saved data is normalised on load,
+  so an older or incomplete record can never blank the board.
 
 On first visit the feed is seeded with four sample tasks so the board feels
 alive. Use **Restore sample tasks** in the footer to bring them back.
+
+## Tech stack
+
+Plain HTML, CSS and JavaScript — no framework, no build step, no
+dependencies. State lives in a single `script.js` (load, normalise, render,
+act), storage is `localStorage` under the `taskwave.v2` key, and the feed
+re-renders from state on every change.
 
 ## Design
 
@@ -54,9 +75,11 @@ python3 -m http.server 8000
 
 ```
 TaskWave/
-├── index.html   # Page structure: masthead, composer, status board, feed
+├── index.html   # Page structure: masthead, composer, status board, feed,
+│                # toolbar (filters + sort), task detail dialog
 ├── style.css    # Paper/ink editorial theme, responsive layout
-├── script.js    # State, rendering, filters, follow, updates, localStorage
+├── script.js    # State, rendering, filters, sort, follow, updates,
+│                # detail view, comments, localStorage
 └── README.md    # This file
 ```
 
