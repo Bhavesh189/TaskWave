@@ -37,6 +37,22 @@ the record of the work.
   sort by newest, oldest, most followed, or due soonest; filter by
   category; switch between All Tasks, Following, and My Tasks.
 - **Your identity** — pick a display name; it appears on everything you post.
+- **The ledger line** — a one-line summary under the masthead: how many
+  tasks are on the board, how many are done, stuck, and overdue, and how
+  many you follow.
+- **Due-date smarts** — due tags read "Due today", "Due tomorrow", or
+  "Due in N days" when the date is near, and "Overdue" when it has passed
+  (a finished task is never marked overdue).
+- **Feedback on every action** — a toast confirms when a task is published,
+  followed, updated, commented on, or deleted, so nothing happens silently.
+- **Safe deletes** — deleting a task or restoring the samples asks in a
+  styled confirm dialog, not a browser popup.
+- **Empty states that explain themselves** — each view (Following, My
+  Tasks, a search with no matches, a filtered status) says why it is empty
+  and what to do next.
+- **Small comforts** — live character counters in the composer, press `/`
+  anywhere to jump to search, and a custom-styled progress slider in the
+  update form.
 - **Persistence** — everything is stored in the browser with localStorage.
   No account, no server, no build step. Saved data is normalised on load,
   so an older or incomplete record can never blank the board.
