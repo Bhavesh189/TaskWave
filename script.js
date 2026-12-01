@@ -117,12 +117,47 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.tasks)) return parsed;
+      if (parsed && Array.isArray(parsed.tasks)) {
+        return {
+          identity: typeof parsed.identity === "string" ? parsed.identity : "",
+          tasks: parsed.tasks
+            .filter((t) => t && typeof t.id === "string" && typeof t.title === "string")
+            .map(normalizeTask),
+        };
+      }
     }
   } catch (error) {
     console.warn("TaskWave: could not read saved data, starting fresh.", error);
   }
   return { identity: "", tasks: sampleTasks() };
+}
+
+/* Fill in safe defaults for any field an older or hand-edited saved record
+   is missing, so one bad record can never blank the whole board. */
+function normalizeTask(task) {
+  const status = STATUSES[task.status] ? task.status : "planned";
+  const updates = Array.isArray(task.updates)
+    ? task.updates.filter((u) => u && STATUSES[u.status] && typeof u.at === "string")
+    : [];
+  return {
+    ...task,
+    author: typeof task.author === "string" && task.author.trim() ? task.author : "Guest",
+    details: typeof task.details === "string" ? task.details : "",
+    category: typeof task.category === "string" ? task.category : "Personal",
+    due: typeof task.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(task.due) ? task.due : "",
+    status,
+    progress: Number.isFinite(task.progress)
+      ? Math.min(100, Math.max(0, task.progress))
+      : STATUSES[status].defaultProgress,
+    createdAt: typeof task.createdAt === "string" && !Number.isNaN(Date.parse(task.createdAt))
+      ? task.createdAt
+      : new Date().toISOString(),
+    followers: Number.isFinite(task.followers) ? Math.max(0, task.followers) : 0,
+    followedByMe: task.followedByMe === true,
+    updates: updates.length
+      ? updates
+      : [{ at: new Date().toISOString(), status, note: "Task posted." }],
+  };
 }
 
 function saveState() {
@@ -150,8 +185,8 @@ function initials(name) {
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
+    .map((part) => (part[0] || "").toUpperCase())
+    .join("") || "?";
 }
 
 function uid() {
