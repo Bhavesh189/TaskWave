@@ -1,248 +1,133 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TaskWave — a social task board. Post a task, follow its journey, and watch its status change in public.">
+  <title>TaskWave — Follow the work</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-top">
+        <p class="masthead-date" id="todayDate"></p>
+        <p class="masthead-edition">The Daily Ledger &middot; Vol. 1</p>
+      </div>
+      <h1 class="masthead-title">TaskWave</h1>
+      <p class="masthead-tagline">Post a task. Follow its journey. Watch it move &mdash; from first idea to done.</p>
+      <nav class="masthead-nav" aria-label="Views">
+        <button class="nav-btn is-active" data-view="all" type="button">All Tasks</button>
+        <button class="nav-btn" data-view="following" type="button">Following <span class="nav-count" id="followingCount">0</span></button>
+        <button class="nav-btn" data-view="mine" type="button">My Tasks</button>
+      </nav>
+    </div>
+  </header>
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+  <main class="page">
+    <!-- Identity strip -->
+    <section class="identity card" aria-label="Your identity">
+      <div class="identity-avatar" id="identityAvatar" aria-hidden="true">?</div>
+      <div class="identity-body">
+        <p class="identity-label">Posting as</p>
+        <p class="identity-name" id="identityName">Guest</p>
+      </div>
+      <button class="btn btn-ghost" id="editIdentityBtn" type="button">Change name</button>
+    </section>
 
-body {
-    background-color: rgb(119, 1, 255);
-    font-family: 'poppins', sans-serif;
-    transition: background-color 0.5s ease, color 0.5s ease;
-    color: white;
-}
+    <!-- Composer -->
+    <section class="composer card" aria-label="Post a new task">
+      <h2 class="section-title">Post a task</h2>
+      <p class="section-hint">Say what you are taking on. People can follow the task and see every step of its journey.</p>
+      <form id="taskForm">
+        <label class="field">
+          <span class="field-label">Task title</span>
+          <input type="text" id="taskTitle" maxlength="120" placeholder="e.g. Redesign the onboarding flow" required>
+        </label>
+        <label class="field">
+          <span class="field-label">What is it about?</span>
+          <textarea id="taskDetails" rows="3" maxlength="500" placeholder="A sentence or two — the goal, the scope, what done looks like."></textarea>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Category</span>
+            <select id="taskCategory">
+              <option>Work</option>
+              <option>Study</option>
+              <option>Health</option>
+              <option>Home</option>
+              <option>Personal</option>
+              <option>Side Project</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Due date</span>
+            <input type="date" id="taskDue">
+          </label>
+          <label class="field">
+            <span class="field-label">Starting status</span>
+            <select id="taskStatus">
+              <option value="planned">Planned</option>
+              <option value="started">Started</option>
+              <option value="in-progress">In progress</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn btn-primary" type="submit">Publish task</button>
+      </form>
+    </section>
 
-.nav {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    border-bottom: 2px solid yellow;
-}
+    <!-- Status board -->
+    <section class="board" aria-label="Status overview">
+      <h2 class="section-title">Where things stand</h2>
+      <div class="board-grid" id="statusBoard"></div>
+    </section>
 
-.nav h2,
-i {
-    color: white;
-    font-size: 2rem;
-}
+    <!-- Feed toolbar -->
+    <section class="toolbar" aria-label="Feed controls">
+      <div class="status-filters" id="statusFilters" role="group" aria-label="Filter by status">
+        <button class="chip is-active" data-status="all" type="button">All statuses</button>
+        <button class="chip" data-status="planned" type="button">Planned</button>
+        <button class="chip" data-status="started" type="button">Started</button>
+        <button class="chip" data-status="in-progress" type="button">In progress</button>
+        <button class="chip" data-status="stuck" type="button">Stuck</button>
+        <button class="chip" data-status="done" type="button">Done</button>
+      </div>
+      <label class="search">
+        <span class="visually-hidden">Search tasks</span>
+        <input type="search" id="searchInput" placeholder="Search tasks or people&hellip;" aria-label="Search tasks">
+      </label>
+    </section>
 
-.nav i {
-    position: absolute;
-    right: 10px;
-    cursor: pointer;
-    transition: 0.3s ease-in-out;
-}
+    <!-- Feed -->
+    <section class="feed" aria-label="Task feed">
+      <h2 class="section-title">The feed</h2>
+      <p class="feed-empty" id="feedEmpty" hidden>No tasks match this view yet. Post the first one above.</p>
+      <div id="feed"></div>
+    </section>
 
-.nav i:hover {
-    color: yellow;
-    transform: scale(1.1);
-}
+    <footer class="footer">
+      <p>TaskWave is a front-end demo. Everything is stored in your browser (localStorage) — no account, no server.</p>
+      <button class="btn btn-ghost btn-small" id="resetDemoBtn" type="button">Restore sample tasks</button>
+    </footer>
+  </main>
 
-.add i {
-    position: fixed;
-    right: 30px;
-    bottom: 30px;
-    background-color: yellow;
-    border-radius: 50%;
-    font-size: 3rem;
-    color: red;
-    transition: 0.3s ease-in-out;
-}
+  <!-- Identity dialog -->
+  <dialog class="dialog" id="identityDialog">
+    <form method="dialog" id="identityForm">
+      <h2 class="section-title">Your display name</h2>
+      <p class="section-hint">This is the name shown on every task you post.</p>
+      <label class="field">
+        <span class="field-label">Display name</span>
+        <input type="text" id="identityInput" maxlength="40" placeholder="e.g. Bhavesh Sharma" required>
+      </label>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" value="cancel" formnovalidate type="submit">Cancel</button>
+        <button class="btn btn-primary" id="identitySaveBtn" value="save" type="submit">Save name</button>
+      </div>
+    </form>
+  </dialog>
 
-.task {
-    display: flex;
-    margin-top: 7%;
-}
-
-.task .taskk {
-    background-color: greenyellow;
-    height: 50px;
-    width: 60%;
-    margin: 0 auto 0 auto;
-    border: 2px solid red;
-    border-radius: 15px;
-    font-size: 1.7rem;
-}
-
-.taskk {
-    color: black;
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    gap: 20px;
-    justify-content: center;
-    align-items: center;
-}
-
-.taskk i {
-    color: black;
-}
-
-.taskk i:hover {
-    color: blue;
-    transform: scale(1.1);
-}
-
-.taskk .done {
-    display: flex;
-    position: absolute;
-    right: 10px;
-    gap: 30px;
-}
-
-.add {
-    cursor: pointer;
-    transition: transform 0.3s ease-in-out;
-    /* transform: rotate(135deg); */
-}
-
-.addTask {
-    display: none;
-    height: 70%;
-    width: 80%;
-    background: yellow;
-    position: fixed;
-    top: 10%;
-    z-index: 99999;
-    left: 10%;
-    border: 2px solid red;
-    border-radius: 15px;
-    flex-direction: column;
-    align-items: center;
-    gap: 30px;
-    transition: 0.3s ease-in-out;
-}
-
-.rotate {
-    transform: rotate(135deg);
-}
-
-.addTask h3 {
-    color: black;
-    position: absolute;
-    left: 40%;
-    font-size: 2rem;
-    -webkit-text-stroke: 1px blue;
-}
-
-hr {
-    color: green;
-    margin-top: 40px;
-}
-
-.addTask .details {
-    width: 80%;
-    height: 10%;
-    margin-top: 10px;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.addTask .details::placeholder {
-    justify-content: center;
-    align-items: center;
-    font-weight: bold;
-    font-size: 1.3rem;
-    padding: 0 0 0 2%;
-}
-
-.addTask button {
-    background-color: green;
-    color: white;
-    border-radius: 10px;
-    position: absolute;
-    bottom: 30px;
-    font-size: 3rem;
-    width: 40%;
-    cursor: pointer;
-}
-
-.notification {
-    display: flex;
-    margin: 12% auto 0 auto;
-}
-
-.moti {
-    height: auto;
-    width: 80vw;
-    position: fixed;
-    background-color: rgb(255, 57, 12);
-    top: 10%;
-    left: 10%;
-    border-radius: 15px;
-    padding : 20px;
-    box-shadow: 0 0 10px yellow;
-}
-
-.moti h2 {
-    padding-left: 44%;
-    padding-top: 10px;
-}
-
-.moti span {
-    color: rgb(255, 255, 255);
-    padding-right: 5px;
-    padding-left: 5px;
-}
-
-.notification h2 {
-    color: white;
-    font-size: 5rem;
-    -webkit-text-stroke: 1px red;
-}
-
-@media screen and (max-width : 780px) {
-    .task {
-        margin-top: 25%;
-    }
-
-    .addTask h3 {
-        font-size: 1.5rem;
-        left: 30%;
-    }
-
-    .task .taskk {
-        font-size: 1rem;
-    }
-
-    .task .taskk i {
-        font-size: 1rem;
-        margin: 0;
-    }
-
-    .task .taskk h4 {
-        position: absolute;
-        left: 10px;
-    }
-
-    .taskk .done {
-        gap: 10px;
-    } 
-
-    .addTask button {
-        font-size: 1.3rem;
-        width: 80%;
-    }
-
-
-    .notification {
-        margin-top: 45%;
-    }
-
-    .notification h2 {
-        font-size: 1.6rem;
-    }
-
-    .moti {
-        height : auto;
-    }
-
-    .moti h2 {
-        padding-left : 25%;
-        padding-top : 4px;
-        left : 30%;
-    }
-}
+  <script src="script.js"></script>
+</body>
+</html>
