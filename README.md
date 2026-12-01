@@ -1,133 +1,66 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="TaskWave — a social task board. Post a task, follow its journey, and watch its status change in public.">
-  <title>TaskWave — Follow the work</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="masthead">
-    <div class="masthead-inner">
-      <div class="masthead-top">
-        <p class="masthead-date" id="todayDate"></p>
-        <p class="masthead-edition">The Daily Ledger &middot; Vol. 1</p>
-      </div>
-      <h1 class="masthead-title">TaskWave</h1>
-      <p class="masthead-tagline">Post a task. Follow its journey. Watch it move &mdash; from first idea to done.</p>
-      <nav class="masthead-nav" aria-label="Views">
-        <button class="nav-btn is-active" data-view="all" type="button">All Tasks</button>
-        <button class="nav-btn" data-view="following" type="button">Following <span class="nav-count" id="followingCount">0</span></button>
-        <button class="nav-btn" data-view="mine" type="button">My Tasks</button>
-      </nav>
-    </div>
-  </header>
+# TaskWave — Follow the work
 
-  <main class="page">
-    <!-- Identity strip -->
-    <section class="identity card" aria-label="Your identity">
-      <div class="identity-avatar" id="identityAvatar" aria-hidden="true">?</div>
-      <div class="identity-body">
-        <p class="identity-label">Posting as</p>
-        <p class="identity-name" id="identityName">Guest</p>
-      </div>
-      <button class="btn btn-ghost" id="editIdentityBtn" type="button">Change name</button>
-    </section>
+TaskWave is a **social task board**. Instead of a private checklist, people
+post the tasks they are taking on — and every task shows its **current
+position**: where it stands, how far along it is, and the journey it took to
+get there. Other people can follow a task and watch its status change over
+time, from first idea to done.
 
-    <!-- Composer -->
-    <section class="composer card" aria-label="Post a new task">
-      <h2 class="section-title">Post a task</h2>
-      <p class="section-hint">Say what you are taking on. People can follow the task and see every step of its journey.</p>
-      <form id="taskForm">
-        <label class="field">
-          <span class="field-label">Task title</span>
-          <input type="text" id="taskTitle" maxlength="120" placeholder="e.g. Redesign the onboarding flow" required>
-        </label>
-        <label class="field">
-          <span class="field-label">What is it about?</span>
-          <textarea id="taskDetails" rows="3" maxlength="500" placeholder="A sentence or two — the goal, the scope, what done looks like."></textarea>
-        </label>
-        <div class="field-row">
-          <label class="field">
-            <span class="field-label">Category</span>
-            <select id="taskCategory">
-              <option>Work</option>
-              <option>Study</option>
-              <option>Health</option>
-              <option>Home</option>
-              <option>Personal</option>
-              <option>Side Project</option>
-            </select>
-          </label>
-          <label class="field">
-            <span class="field-label">Due date</span>
-            <input type="date" id="taskDue">
-          </label>
-          <label class="field">
-            <span class="field-label">Starting status</span>
-            <select id="taskStatus">
-              <option value="planned">Planned</option>
-              <option value="started">Started</option>
-              <option value="in-progress">In progress</option>
-            </select>
-          </label>
-        </div>
-        <button class="btn btn-primary" type="submit">Publish task</button>
-      </form>
-    </section>
+## What it does
 
-    <!-- Status board -->
-    <section class="board" aria-label="Status overview">
-      <h2 class="section-title">Where things stand</h2>
-      <div class="board-grid" id="statusBoard"></div>
-    </section>
+- **Post a task** — title, description, category, due date, and a starting
+  status (Planned, Started, or In progress).
+- **Live status** — every task carries a visible status stamp and a progress
+  bar: Planned, Started, In progress, Stuck, or Done.
+- **Progress updates** — post an update on any task: change its status, move
+  the progress slider, and write what happened. Each update is appended to
+  the task's timeline.
+- **Journey timeline** — expand any task to see its full history, update by
+  update, with timestamps.
+- **Follow a task** — follow the journeys you care about, see follower counts,
+  and filter the feed to just the tasks you follow.
+- **Status board** — a live count of tasks in each status; click a status to
+  filter the feed to it.
+- **Search & views** — search tasks by title, description, or author; switch
+  between All Tasks, Following, and My Tasks.
+- **Your identity** — pick a display name; it appears on everything you post.
+- **Persistence** — everything is stored in the browser with localStorage.
+  No account, no server, no build step.
 
-    <!-- Feed toolbar -->
-    <section class="toolbar" aria-label="Feed controls">
-      <div class="status-filters" id="statusFilters" role="group" aria-label="Filter by status">
-        <button class="chip is-active" data-status="all" type="button">All statuses</button>
-        <button class="chip" data-status="planned" type="button">Planned</button>
-        <button class="chip" data-status="started" type="button">Started</button>
-        <button class="chip" data-status="in-progress" type="button">In progress</button>
-        <button class="chip" data-status="stuck" type="button">Stuck</button>
-        <button class="chip" data-status="done" type="button">Done</button>
-      </div>
-      <label class="search">
-        <span class="visually-hidden">Search tasks</span>
-        <input type="search" id="searchInput" placeholder="Search tasks or people&hellip;" aria-label="Search tasks">
-      </label>
-    </section>
+On first visit the feed is seeded with four sample tasks so the board feels
+alive. Use **Restore sample tasks** in the footer to bring them back.
 
-    <!-- Feed -->
-    <section class="feed" aria-label="Task feed">
-      <h2 class="section-title">The feed</h2>
-      <p class="feed-empty" id="feedEmpty" hidden>No tasks match this view yet. Post the first one above.</p>
-      <div id="feed"></div>
-    </section>
+## Design
 
-    <footer class="footer">
-      <p>TaskWave is a front-end demo. Everything is stored in your browser (localStorage) — no account, no server.</p>
-      <button class="btn btn-ghost btn-small" id="resetDemoBtn" type="button">Restore sample tasks</button>
-    </footer>
-  </main>
+The visual identity is a warm paper-and-ink editorial style — "The Daily
+Ledger": serif headlines, ruled lines, and status stamps in a single
+vermilion accent, instead of the usual gradient-card look.
 
-  <!-- Identity dialog -->
-  <dialog class="dialog" id="identityDialog">
-    <form method="dialog" id="identityForm">
-      <h2 class="section-title">Your display name</h2>
-      <p class="section-hint">This is the name shown on every task you post.</p>
-      <label class="field">
-        <span class="field-label">Display name</span>
-        <input type="text" id="identityInput" maxlength="40" placeholder="e.g. Bhavesh Sharma" required>
-      </label>
-      <div class="dialog-actions">
-        <button class="btn btn-ghost" value="cancel" formnovalidate type="submit">Cancel</button>
-        <button class="btn btn-primary" id="identitySaveBtn" value="save" type="submit">Save name</button>
-      </div>
-    </form>
-  </dialog>
+## How to run
 
-  <script src="script.js"></script>
-</body>
-</html>
+No build step and no dependencies. Open the file directly, or serve the
+folder with any static server:
+
+```bash
+# Option 1: open in a browser
+open index.html
+
+# Option 2: serve locally
+python3 -m http.server 8000
+# then visit http://localhost:8000
+```
+
+## Structure
+
+```
+TaskWave/
+├── index.html   # Page structure: masthead, composer, status board, feed
+├── style.css    # Paper/ink editorial theme, responsive layout
+├── script.js    # State, rendering, filters, follow, updates, localStorage
+└── README.md    # This file
+```
+
+## Data
+
+All data is stored under the `taskwave.v2` key in localStorage. Clearing
+browser data resets the app to the sample tasks.
